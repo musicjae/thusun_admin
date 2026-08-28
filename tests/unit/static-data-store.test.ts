@@ -7,6 +7,7 @@ import {
   validateCompanyData,
   validateTaskDependencies,
   taskDependencyState,
+  ganttTimeline,
   validateProjectTaskBudget,
 } from "../../static/data-store.js";
 
@@ -56,6 +57,16 @@ describe("static data store", () => {
     expect(merged.tasks[0]).toMatchObject({ startAt: null, endAt: "2026-09-07" });
     expect(validateTaskRange("2026-09-01", "2026-09-07")).toEqual({ ok: true });
     expect(validateTaskRange("2026-09-08", "2026-09-07").ok).toBe(false);
+  });
+
+  it("creates a weekly timeline that contains the full roadmap instead of clipping it at six weeks", () => {
+    const timeline = ganttTimeline([
+      { id: "first", startAt: "2026-09-01", endAt: "2026-09-05" },
+      { id: "final", startAt: "2027-08-16", endAt: "2027-08-31" },
+    ]);
+
+    expect(timeline).toEqual({ startAt: "2026-09-01", endAt: "2027-08-31", weekCount: 53 });
+    expect(timeline.weekCount).toBeGreaterThan(42);
   });
 
   it("rejects self-references and missing task dependencies", () => {

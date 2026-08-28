@@ -64,6 +64,18 @@ export function validateTaskRange(startAt, endAt) {
   return { ok: true };
 }
 
+export function ganttTimeline(tasks) {
+  const scheduled = (Array.isArray(tasks) ? tasks : [])
+    .filter((task) => task?.startAt && task?.endAt && task.startAt <= task.endAt)
+    .sort((left, right) => left.startAt.localeCompare(right.startAt));
+  if (!scheduled.length) return { startAt: null, endAt: null, weekCount: 0 };
+  const startAt = scheduled[0].startAt;
+  const endAt = scheduled.reduce((latest, task) => task.endAt > latest ? task.endAt : latest, scheduled[0].endAt);
+  const dayMs = 86400000;
+  const dayCount = Math.round((new Date(`${endAt}T12:00:00`) - new Date(`${startAt}T12:00:00`)) / dayMs) + 1;
+  return { startAt, endAt, weekCount: Math.ceil(dayCount / 7) };
+}
+
 export function validateTaskDependencies(taskId, dependencyIds, tasks) {
   const ids = Array.isArray(dependencyIds) ? dependencyIds : [];
   if (ids.includes(taskId)) return { ok: false, message: "업무는 자기 자신을 선행 업무로 지정할 수 없습니다." };

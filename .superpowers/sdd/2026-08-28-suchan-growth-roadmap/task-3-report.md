@@ -25,4 +25,19 @@
 
 - Growth markup is conditional, so legacy projects without new growth fields retain their prior card layout.
 - Dependency lookup ignores missing predecessor IDs safely and relies on the Task 1 helper for the blocked decision.
-- The static Gantt continues to display a six-week window, as before; later roadmap phases remain grouped and retain their task metadata even when their bars fall beyond the initial visible span.
+- The Gantt timeline is derived from all scheduled tasks and remains horizontally scrollable, so the final August 2027 phase stays aligned with its weekly header rather than being clipped after six weeks.
+
+## Round 1 — full-roadmap Gantt correction
+
+### Root cause and fix
+
+The original Gantt constructed exactly 42 daily columns and clamped each task end to column 42. Tasks after the first six weeks therefore produced start columns beyond the header axis. The UI now uses `ganttTimeline()` to derive the earliest start, latest end, and inclusive number of weekly columns from all scheduled tasks. Its headers and every bar use the same 53-week timeline, so the full September 2026 through August 2027 roadmap remains inside the scrollable axis.
+
+### Regression test and verification
+
+- Added `creates a weekly timeline that contains the full roadmap instead of clipping it at six weeks` in `tests/unit/static-data-store.test.ts`. It covers a September 2026 task and an August 2027 task, expects the inclusive 53-week range, and explicitly rejects a 42-week axis.
+- Added the `ganttTimeline` shell-usage assertion in `tests/unit/static-entry.test.ts`.
+- RED: `pnpm vitest run tests/unit/static-data-store.test.ts tests/unit/static-entry.test.ts` failed with `TypeError: ganttTimeline is not a function` and the missing static usage assertion.
+- GREEN: the same focused command passed: 15 tests across 2 files.
+- Seed check: `node --input-type=module -e '…ganttTimeline(data.tasks)…'` returned `{"startAt":"2026-09-01","endAt":"2027-08-31","weekCount":53}`.
+- Full verification: `pnpm test` passed (18 tests across 4 files); `pnpm build:static`, `node --check static/app.js`, and `git diff --check` passed.
