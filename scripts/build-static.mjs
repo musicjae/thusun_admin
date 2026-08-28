@@ -13,6 +13,8 @@ for (const [source, destination] of [
   ["styles.css", "styles.css"],
   ["static/app.js", "app.js"],
   ["static/data-store.js", "data-store.js"],
+  ["static/gantt.js", "gantt.js"],
+  ["static/task-form.js", "task-form.js"],
 ]) {
   try { await cp(resolve(root, source), resolve(output, destination)); }
   catch (error) { if (error.code !== "ENOENT") throw error; }
