@@ -4,6 +4,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "build:static": "node scripts/build-static.mjs",
     "dev": "next dev",
     "build": "next build --webpack",
     "start": "next start",
