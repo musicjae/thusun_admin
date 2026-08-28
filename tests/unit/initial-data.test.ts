@@ -11,7 +11,11 @@ describe("initial company data", () => {
       (item: { name: string }) => item.name === "Desilo 유럽 FDS 모델",
     );
 
-    expect(project).toMatchObject({ type: "REVENUE", includeInFinance: true });
+    expect(project).toMatchObject({
+      type: "REVENUE",
+      includeInFinance: true,
+      parentProjectId: "project-operations",
+    });
     expect(data.tasks).toContainEqual(
       expect.objectContaining({
         projectId: project.id,

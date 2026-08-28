@@ -4,7 +4,7 @@
     { "id": "project-operations", "name": "TheSun 운영", "description": "회사 운영", "type": "OPERATIONS", "status": "NORMAL", "includeInFinance": true },
     { "id": "project-research", "name": "연구", "description": "연구 프로젝트", "type": "RESEARCH", "status": "NORMAL", "includeInFinance": false },
     { "id": "project-philosophy", "name": "철학", "description": "개인 철학 활동", "type": "PERSONAL", "status": "NORMAL", "includeInFinance": false },
-    { "id": "project-desilo-fds", "name": "Desilo 유럽 FDS 모델", "description": "Desilo에서 의뢰받은 유럽 FDS 모델 기획·개발 외주", "type": "REVENUE", "status": "NORMAL", "includeInFinance": true }
+    { "id": "project-desilo-fds", "name": "Desilo 유럽 FDS 모델", "description": "Desilo에서 의뢰받은 유럽 FDS 모델 기획·개발 외주", "parentProjectId": "project-operations", "type": "REVENUE", "status": "NORMAL", "includeInFinance": true }
   ],
   "tasks": [
     { "id": "task-suchan-marketing", "projectId": "project-suchan", "title": "마케팅비와 채널 검토", "status": "TODO", "priority": 1, "dueAt": null },
