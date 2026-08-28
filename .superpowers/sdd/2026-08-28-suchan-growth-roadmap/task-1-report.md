@@ -23,7 +23,7 @@
 
 ## Commit
 
-Commit hash: `4f8129b93574692bbeee4d1d411d4281c651cd90`
+Implementation commit hash: `ed42347c09e8a868423011805a48b430a0ee5270`
 
 ## Self-review
 
