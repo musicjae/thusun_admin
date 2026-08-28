@@ -32,3 +32,12 @@ Implementation commit hash: `ed42347c09e8a868423011805a48b430a0ee5270`
 - Budget validation sums existing project task budgets with the proposed budget and enforces `marketingBudgetCap` when present; projects without a cap remain valid.
 - Legacy tasks receive the specified defaults without changing existing date migration behavior.
 - No unrelated files were changed.
+
+## Round 1 reviewer fix
+
+- Finding addressed: task budgets now always enforce the hard 3,000,000 KRW ceiling, including when `marketingBudgetCap` is absent or configured above the ceiling. Lower configured caps remain respected.
+- Test file: `tests/unit/static-data-store.test.ts`
+- RED: `pnpm vitest run tests/unit/static-data-store.test.ts` — 10 tests run; the new hard-ceiling test failed before implementation because an uncapped project was accepted.
+- GREEN: `pnpm vitest run tests/unit/static-data-store.test.ts` — 1 file passed; 10 tests passed.
+- Full verification: `pnpm test` — 4 files passed, 15 tests passed; `pnpm build:static` passed; `git diff --check` passed.
+- Fix commit: `b436f5141c447e7b5f0f47e1799155fc0158dba3`
