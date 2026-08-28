@@ -14,4 +14,15 @@ describe("static Vercel entry", () => {
     expect(config.buildCommand).toBe("pnpm build:static");
     expect(config.outputDirectory).toBe("dist");
   });
+
+  it("provides an accessible mobile-first application shell", async () => {
+    const html = await readFile(resolve(process.cwd(), "index.html"), "utf8");
+    expect(html).toContain('class="skip-link"');
+    expect(html).toContain('role="dialog"');
+    expect(html).toContain('aria-modal="true"');
+    expect(html).toContain('role="status"');
+    expect(html).toContain('href="styles.css"');
+    expect(html).toContain('src="app.js"');
+    expect(html.match(/data-view="finance"/g)?.length).toBe(2);
+  });
 });
