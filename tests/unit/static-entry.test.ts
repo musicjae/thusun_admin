@@ -61,4 +61,16 @@ describe("static Vercel entry", () => {
     expect(css).toContain(".task-row{display:grid;grid-template-columns:28px minmax(0,1fr) auto");
     expect(css).toContain(".task-row .status{white-space:nowrap");
   });
+
+  it("centers compact actions and shows full mobile Gantt task names", async () => {
+    const html = await readFile(resolve(process.cwd(), "index.html"), "utf8");
+    const gantt = await readFile(resolve(process.cwd(), "static/gantt.js"), "utf8");
+    const css = await readFile(resolve(process.cwd(), "styles.css"), "utf8");
+
+    expect(html).toContain('class="action-icon" aria-hidden="true">⋯</span>');
+    expect(html).toContain('class="action-icon" aria-hidden="true">＋</span>');
+    expect(gantt).toContain('class="secondary-action-icon"');
+    expect(css).toContain(".gantt-label strong{white-space:normal");
+    expect(css).toContain(".action-icon{display:grid;place-items:center");
+  });
 });

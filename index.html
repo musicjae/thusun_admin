@@ -28,12 +28,12 @@
       <header class="topbar">
         <div><p class="context">THESUN</p><h1 id="page-title">운영 현황</h1></div>
         <div class="header-actions">
-          <details class="backup-menu"><summary>백업</summary><div class="backup-popover">
+          <details class="backup-menu"><summary aria-label="백업 메뉴"><span class="action-icon" aria-hidden="true">⋯</span><span class="action-label">백업</span></summary><div class="backup-popover">
             <button id="export-data">백업 저장</button>
             <button id="import-data">백업 불러오기</button>
             <p>PC와 휴대폰은 자동 동기화되지 않습니다.</p>
           </div></details>
-          <button class="primary-action" id="open-add">＋ 항목 추가</button>
+          <button class="primary-action" id="open-add"><span class="action-icon" aria-hidden="true">＋</span><span class="action-label">항목 추가</span></button>
           <input id="backup-file" type="file" accept="application/json" hidden>
         </div>
       </header>
