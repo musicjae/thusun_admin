@@ -92,11 +92,12 @@ export function validateProjectTaskBudget(projectId, nextBudget, tasks, projects
     .filter((task) => task.projectId === projectId)
     .reduce((total, task) => total + (Number(task.budget) || 0), 0);
   const totalBudget = taskBudget + (Number(nextBudget) || 0);
-  const cap = Number(project?.marketingBudgetCap);
-  if (Number.isFinite(cap) && totalBudget > cap) {
+  const configuredCap = Number(project?.marketingBudgetCap);
+  const cap = Number.isFinite(configuredCap) ? Math.min(configuredCap, 3_000_000) : 3_000_000;
+  if (totalBudget > cap) {
     return { ok: false, totalBudget, cap, message: `업무 예산이 마케팅 예산 상한을 초과합니다. (${totalBudget}원 / ${cap}원)` };
   }
-  return { ok: true, totalBudget, ...(Number.isFinite(cap) ? { cap } : {}) };
+  return { ok: true, totalBudget, cap };
 }
 
 export function projectPath(projects, projectId) {

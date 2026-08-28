@@ -87,6 +87,13 @@ describe("static data store", () => {
     expect(validateProjectTaskBudget("project-suchan", 100_000, tasksAt2_9m, projects)).toMatchObject({ ok: true, totalBudget: 3_000_000 });
   });
 
+  it("enforces the hard 3,000,000 KRW ceiling without relying on project configuration", () => {
+    const tasksAt2_9m = [{ id: "task-a", projectId: "project-suchan", budget: 2_900_000 }];
+
+    expect(validateProjectTaskBudget("project-suchan", 100_001, tasksAt2_9m, [{ id: "project-suchan" }]).ok).toBe(false);
+    expect(validateProjectTaskBudget("project-suchan", 100_001, tasksAt2_9m, [{ id: "project-suchan", marketingBudgetCap: 4_000_000 }]).ok).toBe(false);
+  });
+
   it("normalizes optional task fields during data merge", () => {
     const merged = mergeInitialData({ ...seed, tasks: [{ id: "legacy", projectId: "child", title: "레거시", status: "TODO" }] }, { ...seed, tasks: [] });
 
