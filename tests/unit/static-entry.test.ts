@@ -42,4 +42,14 @@ describe("static Vercel entry", () => {
     expect(css).toContain(".growth-progress");
     expect(css).toContain(".gantt-phase");
   });
+
+  it("registers phased tasks with scoped predecessors, budget, and KPI", async () => {
+    const app = await readFile(resolve(process.cwd(), "static/app.js"), "utf8");
+
+    expect(app).toContain('name="phase"');
+    expect(app).toContain('name="dependsOnTaskIds"');
+    expect(app).toContain('name="budget"');
+    expect(app).toContain('name="kpi"');
+    expect(app).toContain("validateProjectTaskBudget");
+  });
 });
