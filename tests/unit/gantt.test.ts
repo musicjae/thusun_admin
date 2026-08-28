@@ -12,4 +12,28 @@ describe("Gantt renderer", () => {
     expect(headers).toHaveLength(53);
     expect(html).toMatch(/<span class="gantt-bar [^"]+" style="--gantt-start:50;--gantt-span:4"[^>]*>200명 운영 강사·공간·행정 최종 점검<\/span>/);
   });
+
+  it("renders malformed task ranges as unscheduled instead of throwing", () => {
+    const tasks = [
+      { id: "valid", projectId: "project", title: "정상 업무", status: "TODO", startAt: "2026-09-01", endAt: "2026-09-02" },
+      { id: "reversed", projectId: "project", title: "역전 업무", status: "TODO", startAt: "2026-09-10", endAt: "2026-09-01" },
+      { id: "invalid", projectId: "project", title: "잘못된 날짜 업무", status: "TODO", startAt: "not-a-date", endAt: "2026-09-03" },
+    ];
+
+    expect(() => renderGantt(tasks, [{ id: "project", name: "프로젝트" }])).not.toThrow();
+    const html = renderGantt(tasks, [{ id: "project", name: "프로젝트" }]);
+    expect(html).toContain("정상 업무");
+    expect(html).toContain("일정 미정 업무");
+    expect(html).toContain("역전 업무");
+    expect(html).toContain("잘못된 날짜 업무");
+  });
+
+  it("renders every phase group with a dedicated sticky-context label", () => {
+    const html = renderGantt(
+      [{ id: "task", projectId: "project", title: "업무", status: "TODO", phase: "2. 첫 모집 실험", startAt: "2026-09-01", endAt: "2026-09-02" }],
+      [{ id: "project", name: "프로젝트" }],
+    );
+
+    expect(html).toContain('<span class="gantt-phase-label">2. 첫 모집 실험</span>');
+  });
 });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { refreshTaskPredecessorOptions, validateTaskPredecessors } from "../../static/task-form.js";
+import { refreshTaskPredecessorOptions, taskPhaseOptions, validateTaskPredecessors } from "../../static/task-form.js";
 
 const tasks = [
   { id: "suchan-a", projectId: "suchan", title: "수찬 선행 업무" },
@@ -7,6 +7,13 @@ const tasks = [
 ];
 
 describe("task registration form", () => {
+  it("renders the default unclassified phase only once", () => {
+    const html = taskPhaseOptions([{ phase: "미분류" }, { phase: "모집" }, { phase: "모집" }]);
+
+    expect(html.match(/value="미분류"/g)).toHaveLength(1);
+    expect(html.match(/value="모집"/g)).toHaveLength(1);
+  });
+
   it("preserves entered task values while changing predecessor options for the selected project", () => {
     const predecessor = {
       options: [{ value: "suchan-a" }],

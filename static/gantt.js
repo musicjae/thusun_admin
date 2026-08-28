@@ -13,11 +13,11 @@ function taskRow(task, projects) {
 export function renderGantt(tasks, projects) {
   const allTasks = Array.isArray(tasks) ? tasks : [];
   const allProjects = Array.isArray(projects) ? projects : [];
-  const scheduled = allTasks.filter((task) => task.startAt && task.endAt);
-  const unscheduled = allTasks.filter((task) => !task.startAt || !task.endAt);
-  const layout = ganttLayout(scheduled);
+  const layout = ganttLayout(allTasks);
   const taskById = new Map(allTasks.map((task) => [task.id, task]));
   const positionByTaskId = new Map(layout.positions.map((position) => [position.taskId, position]));
+  const scheduled = allTasks.filter((task) => positionByTaskId.has(task.id));
+  const unscheduled = allTasks.filter((task) => !positionByTaskId.has(task.id));
   const phases = new Map();
   for (const task of scheduled) {
     const phase = task.phase || "미분류";
@@ -33,7 +33,7 @@ export function renderGantt(tasks, projects) {
     const metadata = [`${task.startAt} — ${task.endAt}`, task.budget ? `예산 ${won(task.budget)}` : "예산 없음", task.kpi ? `KPI ${task.kpi}` : "KPI 미정"].join(" · ");
     return `<div class="gantt-row gantt-${state}"><div class="gantt-label"><strong>${escapeHtml(task.title)}</strong><small>${escapeHtml(projectPath(allProjects, task.projectId))}</small><span class="gantt-state">${stateLabel}</span><p class="gantt-meta">${escapeHtml(metadata)}</p>${predecessorNames.length ? `<p class="gantt-dependencies">선행: ${escapeHtml(predecessorNames.join(", "))}</p>` : ""}</div><div class="gantt-track" style="--gantt-columns:${layout.timeline.weekCount}"><span class="gantt-bar ${state}" style="--gantt-start:${position.startColumn};--gantt-span:${position.span}" title="${escapeHtml(metadata)}">${escapeHtml(task.title)}</span></div></div>`;
   };
-  const rows = [...phases].map(([phase, phaseTasks]) => `<div class="gantt-phase">${escapeHtml(phase)}</div>${phaseTasks.map(taskRowHtml).join("")}`).join("");
+  const rows = [...phases].map(([phase, phaseTasks]) => `<div class="gantt-phase"><span class="gantt-phase-label">${escapeHtml(phase)}</span></div>${phaseTasks.map(taskRowHtml).join("")}`).join("");
   const headers = layout.weekStarts.map((week) => {
     const date = new Date(`${week}T12:00:00`);
     return `<span>${date.getMonth() + 1}/${date.getDate()}</span>`;

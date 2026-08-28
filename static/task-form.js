@@ -7,7 +7,7 @@ export function taskProjectOptions(projects, selectedProjectId, projectPath) {
 }
 
 export function taskPhaseOptions(tasks) {
-  const phases = ["미분류", ...new Set(tasks.map((task) => task.phase).filter(Boolean))];
+  const phases = [...new Set(["미분류", ...tasks.map((task) => task.phase).filter(Boolean)])];
   return phases.map((phase) => `<option value="${escapeHtml(phase)}">${escapeHtml(phase)}</option>`).join("");
 }
 

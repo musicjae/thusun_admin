@@ -45,9 +45,49 @@ describe("initial company data", () => {
       strategyStartAt: "2026-09-01",
       strategyEndAt: "2027-08-31",
     });
-    expect(suchanTasks.length).toBeGreaterThanOrEqual(18);
+    expect(suchanTasks).toHaveLength(20);
     expect(suchanTasks.reduce((sum: number, task: { budget: number }) => sum + task.budget, 0)).toBe(3_000_000);
     expect(suchanTasks.every((task: { phase?: string; kpi?: string }) => task.phase && task.kpi)).toBe(true);
     expect(suchanTasks.some((task: { dependsOnTaskIds?: string[] }) => (task.dependsOnTaskIds || []).length > 0)).toBe(true);
+  });
+
+  it("keeps the exact six phases, strategy bounds, dependency integrity, and zero-budget internal work", async () => {
+    const data = JSON.parse(await readFile(resolve(process.cwd(), "data/initial-data.json"), "utf8"));
+    const suchanTasks = data.tasks.filter((task: { projectId: string }) => task.projectId === "project-suchan");
+    const taskById = new Map(suchanTasks.map((task: { id: string }) => [task.id, task]));
+
+    expect([...new Set(suchanTasks.map((task: { phase: string }) => task.phase))]).toEqual([
+      "0. 측정·수용력 진단",
+      "1. 상품과 신뢰 기반",
+      "2. 첫 모집 실험",
+      "3. 추천 성장",
+      "4. 학교별 확장",
+      "5. 확장과 정착",
+    ]);
+    expect(suchanTasks.map((task: { startAt: string }) => task.startAt).sort()[0]).toBe("2026-09-01");
+    expect(suchanTasks.map((task: { endAt: string }) => task.endAt).sort().at(-1)).toBe("2027-08-31");
+    expect(suchanTasks.every((task: { startAt: string; endAt: string }) => task.startAt >= "2026-09-01" && task.endAt <= "2027-08-31" && task.startAt <= task.endAt)).toBe(true);
+
+    for (const task of suchanTasks) {
+      expect(task.dependsOnTaskIds).not.toContain(task.id);
+      for (const dependencyId of task.dependsOnTaskIds) {
+        const dependency = taskById.get(dependencyId);
+        expect(dependency, `${task.id} dependency ${dependencyId}`).toBeDefined();
+        expect(dependency.projectId).toBe(task.projectId);
+        expect(dependency.endAt <= task.startAt, `${dependencyId} must finish before ${task.id} starts`).toBe(true);
+      }
+    }
+
+    const fundedTaskIds = suchanTasks.filter((task: { budget: number }) => task.budget > 0).map((task: { id: string }) => task.id).sort();
+    expect(fundedTaskIds).toEqual([
+      "task-suchan-ads",
+      "task-suchan-crm",
+      "task-suchan-diagnostic",
+      "task-suchan-presence",
+      "task-suchan-referral",
+      "task-suchan-school-content",
+      "task-suchan-summer-recruitment",
+    ].sort());
+    expect(suchanTasks.filter((task: { id: string }) => !fundedTaskIds.includes(task.id)).every((task: { budget: number }) => task.budget === 0)).toBe(true);
   });
 });
