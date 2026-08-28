@@ -12,7 +12,7 @@ describe("initial company data", () => {
     );
 
     expect(project).toMatchObject({
-      type: "REVENUE",
+      type: "BUSINESS",
       includeInFinance: true,
       parentProjectId: "project-operations",
     });
@@ -22,5 +22,9 @@ describe("initial company data", () => {
         title: "유럽 FDS 모델 기획·개발 외주 수행",
       }),
     );
+    expect(data.projects.find((item: { id: string }) => item.id === "project-operations")).toMatchObject({
+      name: "TheSun 외주 사업",
+      type: "BUSINESS",
+    });
   });
 });

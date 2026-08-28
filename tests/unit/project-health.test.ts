@@ -9,6 +9,6 @@ describe("calculateProjectHealth", () => {
   });
 
   it("marks a blocked core milestone as risk", () => {
-    expect(calculateProjectHealth({ type: "REVENUE", milestone: 40, schedule: 30, outcome: 50, finance: 20, blocked: true }).status).toBe("RISK");
+    expect(calculateProjectHealth({ type: "BUSINESS", milestone: 40, schedule: 30, outcome: 50, finance: 20, blocked: true }).status).toBe("RISK");
   });
 });

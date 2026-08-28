@@ -1,13 +1,13 @@
 import { z } from "zod";
 
-const projectType = z.enum(["REVENUE", "RESEARCH", "PERSONAL", "OPERATIONS"]);
+const projectType = z.enum(["BUSINESS", "RESEARCH", "PERSONAL"]);
 export const projectInputSchema = z.object({
   name: z.string().trim().min(1, "프로젝트명을 입력하세요").max(80),
   type: projectType,
   description: z.string().trim().max(300).optional().default(""),
   location: z.string().trim().max(100).optional().default(""),
   includeInFinance: z.boolean().optional(),
-}).transform(value => ({ ...value, includeInFinance: value.includeInFinance ?? (value.type === "REVENUE" || value.type === "OPERATIONS") }));
+}).transform(value => ({ ...value, includeInFinance: value.includeInFinance ?? value.type === "BUSINESS" }));
 
 export const taskInputSchema = z.object({ projectId:z.string().min(1), title:z.string().trim().min(1,"업무명을 입력하세요").max(120), dueAt:z.string().optional().default(""), priority:z.coerce.number().int().min(1).max(3).default(2) });
 export const outcomeInputSchema = z.object({ projectId:z.string().min(1), title:z.string().trim().min(1,"성과명을 입력하세요").max(120), kind:z.string().trim().min(1).default("RESULT") });

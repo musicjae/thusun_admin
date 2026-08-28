@@ -1,4 +1,4 @@
-export type ProjectType = "REVENUE" | "RESEARCH" | "PERSONAL" | "OPERATIONS";
+export type ProjectType = "BUSINESS" | "RESEARCH" | "PERSONAL";
 export type HealthStatus = "NORMAL" | "CAUTION" | "RISK";
 
 export type HealthInput = {
@@ -12,7 +12,7 @@ export type HealthInput = {
 };
 
 export function calculateProjectHealth(input: HealthInput) {
-  const usesFinance = input.type === "REVENUE" || input.type === "OPERATIONS";
+  const usesFinance = input.type === "BUSINESS";
   const weights = usesFinance
     ? { milestone: 0.4, schedule: 0.25, outcome: 0.2, finance: 0.15 }
     : { milestone: 0.4 / 0.85, schedule: 0.25 / 0.85, outcome: 0.2 / 0.85, finance: 0 };
