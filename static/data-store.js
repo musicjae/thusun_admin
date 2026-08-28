@@ -76,6 +76,28 @@ export function ganttTimeline(tasks) {
   return { startAt, endAt, weekCount: Math.ceil(dayCount / 7) };
 }
 
+export function ganttLayout(tasks) {
+  const timeline = ganttTimeline(tasks);
+  if (!timeline.weekCount) return { timeline, weekStarts: [], positions: [] };
+  const dayMs = 86400000;
+  const start = new Date(`${timeline.startAt}T12:00:00`);
+  const weekStarts = Array.from({ length: timeline.weekCount }, (_, index) => {
+    const week = new Date(start);
+    week.setDate(start.getDate() + index * 7);
+    return `${week.getFullYear()}-${String(week.getMonth() + 1).padStart(2, "0")}-${String(week.getDate()).padStart(2, "0")}`;
+  });
+  const positions = (Array.isArray(tasks) ? tasks : [])
+    .filter((task) => task?.startAt && task?.endAt && task.startAt <= task.endAt)
+    .map((task) => {
+      const taskStart = new Date(`${task.startAt}T12:00:00`);
+      const taskEnd = new Date(`${task.endAt}T12:00:00`);
+      const startColumn = Math.max(1, Math.floor((taskStart - start) / dayMs / 7) + 1);
+      const endColumn = Math.min(timeline.weekCount, Math.floor((taskEnd - start) / dayMs / 7) + 1);
+      return { taskId: task.id, startColumn, endColumn, span: Math.max(1, endColumn - startColumn + 1) };
+    });
+  return { timeline, weekStarts, positions };
+}
+
 export function validateTaskDependencies(taskId, dependencyIds, tasks) {
   const ids = Array.isArray(dependencyIds) ? dependencyIds : [];
   if (ids.includes(taskId)) return { ok: false, message: "업무는 자기 자신을 선행 업무로 지정할 수 없습니다." };

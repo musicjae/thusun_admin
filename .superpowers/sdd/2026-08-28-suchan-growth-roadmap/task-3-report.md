@@ -41,3 +41,11 @@ The original Gantt constructed exactly 42 daily columns and clamped each task en
 - GREEN: the same focused command passed: 15 tests across 2 files.
 - Seed check: `node --input-type=module -e '…ganttTimeline(data.tasks)…'` returned `{"startAt":"2026-09-01","endAt":"2027-08-31","weekCount":53}`.
 - Full verification: `pnpm test` passed (18 tests across 4 files); `pnpm build:static`, `node --check static/app.js`, and `git diff --check` passed.
+
+## Round 2 — renderer-layout regression coverage
+
+- Added `ganttLayout()` as the rendering-facing layout model consumed by `static/app.js`; it returns the weekly header dates and each scheduled task’s start/end grid columns from one shared 53-week axis.
+- Added `maps the final roadmap bar inside the same weekly axis used for Gantt headers` in `tests/unit/static-data-store.test.ts`. It requires 53 headers and verifies the final August task maps to columns 50–53 with a four-column span. Reintroducing the former 42-column clamp makes this test fail.
+- RED: `pnpm vitest run tests/unit/static-data-store.test.ts` failed because `ganttLayout` did not exist.
+- GREEN: `pnpm vitest run tests/unit/static-data-store.test.ts tests/unit/static-entry.test.ts` passed (16 tests across 2 files). `pnpm test` passed (19 tests across 4 files); `node --check static/app.js`, `git diff --check`, and `pnpm build:static` passed.
+- Commit: `fix: align Gantt headers and bars through one layout model`.

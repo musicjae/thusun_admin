@@ -7,6 +7,7 @@ import {
   validateCompanyData,
   validateTaskDependencies,
   taskDependencyState,
+  ganttLayout,
   ganttTimeline,
   validateProjectTaskBudget,
 } from "../../static/data-store.js";
@@ -67,6 +68,17 @@ describe("static data store", () => {
 
     expect(timeline).toEqual({ startAt: "2026-09-01", endAt: "2027-08-31", weekCount: 53 });
     expect(timeline.weekCount).toBeGreaterThan(42);
+  });
+
+  it("maps the final roadmap bar inside the same weekly axis used for Gantt headers", () => {
+    const layout = ganttLayout([
+      { id: "first", startAt: "2026-09-01", endAt: "2026-09-05" },
+      { id: "final", startAt: "2027-08-16", endAt: "2027-08-31" },
+    ]);
+
+    expect(layout.weekStarts).toHaveLength(53);
+    expect(layout.weekStarts.at(-1)).toBe("2027-08-31");
+    expect(layout.positions).toContainEqual({ taskId: "final", startColumn: 50, endColumn: 53, span: 4 });
   });
 
   it("rejects self-references and missing task dependencies", () => {
