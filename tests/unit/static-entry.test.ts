@@ -52,4 +52,13 @@ describe("static Vercel entry", () => {
     expect(app).toContain('name="kpi"');
     expect(app).toContain("validateProjectTaskBudget");
   });
+
+  it("keeps mobile task rows in one horizontal three-column layout", async () => {
+    const app = await readFile(resolve(process.cwd(), "static/app.js"), "utf8");
+    const css = await readFile(resolve(process.cwd(), "styles.css"), "utf8");
+
+    expect(app).toContain('class="row task-row');
+    expect(css).toContain(".task-row{display:grid;grid-template-columns:28px minmax(0,1fr) auto");
+    expect(css).toContain(".task-row .status{white-space:nowrap");
+  });
 });
