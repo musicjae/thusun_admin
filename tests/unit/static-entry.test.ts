@@ -14,6 +14,7 @@ describe("static Vercel entry", () => {
     expect(html).toContain("localStorage");
     expect(html).toContain("JSON 내보내기");
     expect(html).toContain("빠른 추가");
+    expect(html).toContain("mergeSeed");
   });
 
   it("publishes only the standalone page as Vercel static output", async () => {
