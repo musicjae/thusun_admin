@@ -26,5 +26,6 @@ describe("static Vercel entry", () => {
     expect(html).toContain('src="app.js"');
     expect(html.match(/data-view="finance"/g)?.length).toBe(2);
     expect(app).toContain("gantt");
+    expect(html).toContain('class="brand" data-view="dashboard"');
   });
 });
