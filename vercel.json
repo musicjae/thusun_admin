@@ -3,7 +3,6 @@
   "framework": null,
   "buildCommand": "pnpm build:static",
   "outputDirectory": "dist",
-  "cleanUrls": true,
   "rewrites": [
     {
       "source": "/(.*)",

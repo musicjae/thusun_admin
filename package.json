@@ -1,42 +1,17 @@
 {
   "name": "thesun-command-center",
   "type": "module",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "scripts": {
+    "build": "pnpm build:static",
     "build:static": "node scripts/build-static.mjs",
-    "dev": "next dev",
-    "build": "next build --webpack",
-    "start": "next start",
-    "lint": "eslint",
-    "typecheck": "tsc --noEmit",
+    "preview": "python3 -m http.server 3000 --directory dist",
     "test": "vitest run",
-    "test:e2e": "playwright test",
-    "db:seed": "tsx prisma/seed.ts",
-    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build"
+    "check": "pnpm test && pnpm build:static"
   },
-  "dependencies": {
-    "lucide-react": "^1.35.0",
-    "next": "16.3.3",
-    "react": "19.2.8",
-    "react-dom": "19.2.8",
-    "recharts": "^3.10.1",
-    "zod": "^4.4.3"
-  },
+  "dependencies": {},
   "devDependencies": {
-    "@playwright/test": "^1.62.1",
-    "@tailwindcss/postcss": "^4",
-    "@testing-library/jest-dom": "^7.0.1",
-    "@testing-library/react": "^16.3.3",
-    "@types/node": "^20",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "@vitejs/plugin-react": "^6.1.1",
-    "eslint": "^9",
-    "eslint-config-next": "16.3.3",
-    "jsdom": "^30.0.1",
-    "tailwindcss": "^4",
-    "typescript": "^5",
     "vitest": "^4.1.11"
   },
   "packageManager": "pnpm@9.15.4"

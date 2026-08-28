@@ -3,6 +3,7 @@ import {
   mergeInitialData,
   projectPath,
   toggleTask,
+  validateTaskRange,
   validateCompanyData,
 } from "../../static/data-store.js";
 
@@ -44,5 +45,13 @@ describe("static data store", () => {
 
   it("formats a nested project path", () => {
     expect(projectPath(seed.projects, "child")).toBe("TheSun 외주 사업 › Desilo");
+  });
+
+  it("migrates legacy due dates and validates gantt ranges", () => {
+    const saved = { ...seed, tasks: [{ ...seed.tasks[0], dueAt: "2026-09-07" }] };
+    const merged = mergeInitialData(saved, { ...seed, tasks: [] });
+    expect(merged.tasks[0]).toMatchObject({ startAt: null, endAt: "2026-09-07" });
+    expect(validateTaskRange("2026-09-01", "2026-09-07")).toEqual({ ok: true });
+    expect(validateTaskRange("2026-09-08", "2026-09-07").ok).toBe(false);
   });
 });

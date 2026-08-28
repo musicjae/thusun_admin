@@ -69,8 +69,8 @@
 - [ ] Extend static-entry assertions for skip link, six navigation labels, dialog semantics, live status, external CSS/module scripts, and honest financial copy.
 - [ ] Run the focused test and confirm it fails against the old monolith.
 - [ ] Build the semantic shell, mobile bottom navigation, responsive cards, accessible modal/bottom sheet, and AA color tokens.
-- [ ] Implement data-driven dashboard, nested projects, task completion, single outcome empty state, navigable calendar, and recorded/planned finance views.
-- [ ] Implement project parent selection and all five add forms.
+- [ ] Implement data-driven dashboard, nested projects, task completion, a six-week Gantt chart, single outcome empty state, navigable calendar, and recorded/planned finance views.
+- [ ] Implement project parent selection and all five add forms; task input requires a valid start/end range and opens from the Gantt chart.
 - [ ] Run tests and static build; confirm PASS.
 - [ ] Commit the task.
 

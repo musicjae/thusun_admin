@@ -1,32 +1,36 @@
-# TheSun Command Center
+# TheSun 운영 대시보드
 
-TheSun의 프로젝트, 업무, 성과, 일정, 회계·재무를 한 화면에서 관리하는 로컬 우선 관리자 도구입니다.
+TheSun의 프로젝트, 업무, 성과, 일정, 회계·재무를 관리하는 모바일 우선 정적 앱입니다. DB와 계정 없이 브라우저에서 바로 사용할 수 있습니다.
 
-## 실행
+업무는 프로젝트·시작일·종료일을 입력하면 6주 간트차트와 월간 일정에 함께 표시됩니다. 날짜가 없는 기존 업무는 일정 미정 목록에 남습니다.
+
+## 로컬 실행
 
 ```bash
 pnpm install
-pnpm dev
+pnpm build
+pnpm preview
 ```
 
 브라우저에서 `http://localhost:3000`을 엽니다.
 
-## 데이터 저장 방식
+## 데이터
 
-- 최초 데이터는 [`data/initial-data.json`](./data/initial-data.json)에서 읽습니다.
-- 화면에서 추가한 데이터는 현재 브라우저의 `localStorage`에 저장됩니다.
-- 상단의 `JSON 내보내기`와 `가져오기`로 백업하거나 다른 기기로 옮길 수 있습니다.
-- `초기화`는 브라우저 데이터를 지우고 최초 JSON으로 되돌립니다.
+- 최초 데이터의 유일한 원본은 [`data/initial-data.json`](./data/initial-data.json)입니다.
+- 입력한 데이터와 업무 완료 상태는 현재 브라우저의 `localStorage`에 저장됩니다.
+- PC와 휴대폰 데이터는 자동 동기화되지 않습니다.
+- `백업 저장`으로 JSON 파일을 받은 뒤 다른 기기의 `백업 불러오기`로 옮길 수 있습니다.
+- 백업 불러오기는 현재 브라우저 데이터를 덮어쓰기 전에 확인을 요청합니다.
 
-Vercel의 배포 파일 시스템은 영구 쓰기 저장소가 아니므로, 현재 버전은 별도 DB 없이 브라우저에 저장합니다. 여러 기기나 여러 사람이 같은 데이터를 실시간 공유해야 할 때 Vercel Postgres, Supabase 같은 저장소로 교체할 수 있습니다.
+## Vercel
 
-## Vercel 배포
+저장소를 Vercel에 연결하면 [`vercel.json`](./vercel.json)의 설정으로 `pnpm build:static`을 실행하고 `dist/`를 배포합니다. 환경 변수는 필요하지 않습니다.
 
-GitHub 저장소를 Vercel에 연결하고 Next.js 프레임워크 기본 설정으로 배포하면 됩니다. 환경 변수는 필요하지 않습니다.
+## 구조
 
-```bash
-pnpm build
-```
-
-위 명령으로 배포 전 빌드를 확인할 수 있습니다.
-
+- `index.html`: 접근 가능한 문서 구조
+- `styles.css`: 모바일·태블릿·데스크톱 반응형 디자인
+- `static/app.js`: 화면과 사용자 입력
+- `static/data-store.js`: 데이터 검증과 마이그레이션
+- `scripts/build-static.mjs`: Vercel 정적 산출물 생성
+- `data/initial-data.json`: 사람이 편집하는 초기 데이터

@@ -7,8 +7,8 @@
     { "id": "project-desilo-fds", "name": "Desilo 유럽 FDS 모델", "description": "Desilo에서 의뢰받은 유럽 FDS 모델 기획·개발 외주", "parentProjectId": "project-operations", "type": "BUSINESS", "status": "NORMAL", "includeInFinance": true }
   ],
   "tasks": [
-    { "id": "task-suchan-marketing", "projectId": "project-suchan", "title": "마케팅비와 채널 검토", "status": "TODO", "priority": 1, "dueAt": null },
-    { "id": "task-desilo-fds-delivery", "projectId": "project-desilo-fds", "title": "유럽 FDS 모델 기획·개발 외주 수행", "status": "TODO", "priority": 1, "dueAt": null }
+    { "id": "task-suchan-marketing", "projectId": "project-suchan", "title": "마케팅비와 채널 검토", "status": "TODO", "priority": 1, "startAt": null, "endAt": null },
+    { "id": "task-desilo-fds-delivery", "projectId": "project-desilo-fds", "title": "유럽 FDS 모델 기획·개발 외주 수행", "status": "TODO", "priority": 1, "startAt": null, "endAt": null }
   ],
   "outcomes": [],
   "expectedCash": [

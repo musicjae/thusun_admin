@@ -17,6 +17,11 @@ export function mergeInitialData(saved, seed) {
     type: ["REVENUE", "OPERATIONS"].includes(project.type) ? "BUSINESS" : project.type,
     includeInFinance: project.type === "BUSINESS" || ["REVENUE", "OPERATIONS"].includes(project.type),
   }));
+  merged.tasks = merged.tasks.map((task) => ({
+    ...task,
+    startAt: task.startAt || null,
+    endAt: task.endAt || task.dueAt || null,
+  }));
   return merged;
 }
 
@@ -47,6 +52,12 @@ export function toggleTask(data, taskId) {
       ? { ...task, status: task.status === "DONE" ? "TODO" : "DONE" }
       : task),
   };
+}
+
+export function validateTaskRange(startAt, endAt) {
+  if (!startAt || !endAt) return { ok: false, message: "시작일과 종료일을 모두 선택하세요." };
+  if (endAt < startAt) return { ok: false, message: "종료일은 시작일보다 빠를 수 없습니다." };
+  return { ok: true };
 }
 
 export function projectPath(projects, projectId) {
