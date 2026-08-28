@@ -5,6 +5,9 @@ import {
   toggleTask,
   validateTaskRange,
   validateCompanyData,
+  validateTaskDependencies,
+  taskDependencyState,
+  validateProjectTaskBudget,
 } from "../../static/data-store.js";
 
 const seed = {
@@ -53,5 +56,40 @@ describe("static data store", () => {
     expect(merged.tasks[0]).toMatchObject({ startAt: null, endAt: "2026-09-07" });
     expect(validateTaskRange("2026-09-01", "2026-09-07")).toEqual({ ok: true });
     expect(validateTaskRange("2026-09-08", "2026-09-07").ok).toBe(false);
+  });
+
+  it("rejects self-references and missing task dependencies", () => {
+    const tasks = [
+      { id: "task-a", projectId: "project-suchan", title: "A", status: "TODO" },
+      { id: "task-b", projectId: "project-suchan", title: "B", status: "TODO" },
+    ];
+
+    expect(validateTaskDependencies("task-a", ["task-a"], tasks).ok).toBe(false);
+    expect(validateTaskDependencies("task-a", ["missing"], tasks).ok).toBe(false);
+    expect(validateTaskDependencies("task-a", ["task-b"], tasks)).toEqual({ ok: true });
+  });
+
+  it("reports incomplete predecessor titles while leaving completed tasks unblocked", () => {
+    const taskA = { id: "task-a", projectId: "project-suchan", title: "선행 업무", status: "TODO" };
+    const taskB = { id: "task-b", projectId: "project-suchan", title: "후속 업무", status: "TODO", dependsOnTaskIds: ["task-a"] };
+    const tasks = [taskA, taskB];
+
+    expect(taskDependencyState(taskB, tasks)).toMatchObject({ blocked: true, incompletePredecessorTitles: ["선행 업무"] });
+    expect(taskDependencyState({ ...taskB, status: "DONE" }, tasks)).toMatchObject({ blocked: false, incompletePredecessorTitles: ["선행 업무"] });
+    expect(taskDependencyState({ ...taskB, dependsOnTaskIds: [] }, tasks)).toMatchObject({ blocked: false, incompletePredecessorTitles: [] });
+  });
+
+  it("enforces a project's marketing budget cap across task budgets", () => {
+    const projects = [{ id: "project-suchan", marketingBudgetCap: 3_000_000 }];
+    const tasksAt2_9m = [{ id: "task-a", projectId: "project-suchan", budget: 2_900_000 }];
+
+    expect(validateProjectTaskBudget("project-suchan", 100_001, tasksAt2_9m, projects).ok).toBe(false);
+    expect(validateProjectTaskBudget("project-suchan", 100_000, tasksAt2_9m, projects)).toMatchObject({ ok: true, totalBudget: 3_000_000 });
+  });
+
+  it("normalizes optional task fields during data merge", () => {
+    const merged = mergeInitialData({ ...seed, tasks: [{ id: "legacy", projectId: "child", title: "레거시", status: "TODO" }] }, { ...seed, tasks: [] });
+
+    expect(merged.tasks[0]).toMatchObject({ phase: "미분류", dependsOnTaskIds: [], budget: 0, kpi: "" });
   });
 });

@@ -21,6 +21,10 @@ export function mergeInitialData(saved, seed) {
     ...task,
     startAt: task.startAt || null,
     endAt: task.endAt || task.dueAt || null,
+    phase: task.phase || "미분류",
+    dependsOnTaskIds: Array.isArray(task.dependsOnTaskIds) ? task.dependsOnTaskIds : [],
+    budget: Number(task.budget) || 0,
+    kpi: task.kpi || "",
   }));
   return merged;
 }
@@ -58,6 +62,41 @@ export function validateTaskRange(startAt, endAt) {
   if (!startAt || !endAt) return { ok: false, message: "시작일과 종료일을 모두 선택하세요." };
   if (endAt < startAt) return { ok: false, message: "종료일은 시작일보다 빠를 수 없습니다." };
   return { ok: true };
+}
+
+export function validateTaskDependencies(taskId, dependencyIds, tasks) {
+  const ids = Array.isArray(dependencyIds) ? dependencyIds : [];
+  if (ids.includes(taskId)) return { ok: false, message: "업무는 자기 자신을 선행 업무로 지정할 수 없습니다." };
+  const taskIds = new Set((Array.isArray(tasks) ? tasks : []).map((task) => task.id));
+  const missingId = ids.find((dependencyId) => !taskIds.has(dependencyId));
+  if (missingId) return { ok: false, message: `선행 업무를 찾을 수 없습니다: ${missingId}` };
+  return { ok: true };
+}
+
+export function taskDependencyState(task, tasks) {
+  const taskById = new Map((Array.isArray(tasks) ? tasks : []).map((item) => [item.id, item]));
+  const predecessorIds = Array.isArray(task?.dependsOnTaskIds) ? task.dependsOnTaskIds : [];
+  const incompletePredecessorTitles = predecessorIds
+    .map((predecessorId) => taskById.get(predecessorId))
+    .filter((predecessor) => predecessor && predecessor.status !== "DONE")
+    .map((predecessor) => predecessor.title);
+  return {
+    blocked: task?.status !== "DONE" && incompletePredecessorTitles.length > 0,
+    incompletePredecessorTitles,
+  };
+}
+
+export function validateProjectTaskBudget(projectId, nextBudget, tasks, projects) {
+  const project = (Array.isArray(projects) ? projects : []).find((item) => item.id === projectId);
+  const taskBudget = (Array.isArray(tasks) ? tasks : [])
+    .filter((task) => task.projectId === projectId)
+    .reduce((total, task) => total + (Number(task.budget) || 0), 0);
+  const totalBudget = taskBudget + (Number(nextBudget) || 0);
+  const cap = Number(project?.marketingBudgetCap);
+  if (Number.isFinite(cap) && totalBudget > cap) {
+    return { ok: false, totalBudget, cap, message: `업무 예산이 마케팅 예산 상한을 초과합니다. (${totalBudget}원 / ${cap}원)` };
+  }
+  return { ok: true, totalBudget, ...(Number.isFinite(cap) ? { cap } : {}) };
 }
 
 export function projectPath(projects, projectId) {
