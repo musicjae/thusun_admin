@@ -1,0 +1,19 @@
+{
+  "projects": [
+    { "id": "project-suchan", "name": "수찬학원", "description": "대치동에서 운영 중인 수학학원", "location": "서울 강남구 대치동", "type": "REVENUE", "status": "NORMAL", "includeInFinance": true },
+    { "id": "project-operations", "name": "TheSun 운영", "description": "회사 운영", "type": "OPERATIONS", "status": "NORMAL", "includeInFinance": true },
+    { "id": "project-research", "name": "연구", "description": "연구 프로젝트", "type": "RESEARCH", "status": "NORMAL", "includeInFinance": false },
+    { "id": "project-philosophy", "name": "철학", "description": "개인 철학 활동", "type": "PERSONAL", "status": "NORMAL", "includeInFinance": false }
+  ],
+  "tasks": [
+    { "id": "task-suchan-marketing", "projectId": "project-suchan", "title": "마케팅비와 채널 검토", "status": "TODO", "priority": 1, "dueAt": null }
+  ],
+  "outcomes": [],
+  "expectedCash": [
+    { "id": "cash-expected-september", "projectId": "project-suchan", "title": "9월 예정 입금", "direction": "IN", "amount": 6500000, "date": "2026-09-07", "status": "PLANNED" }
+  ],
+  "transactions": [
+    { "id": "transaction-august-income", "projectId": "project-suchan", "title": "8월 수입", "direction": "IN", "amount": 3350000, "date": "2026-08-14", "category": "매출" },
+    { "id": "transaction-codex", "projectId": "project-operations", "title": "Codex 사용 비용", "direction": "OUT", "amount": 250000, "date": "2026-08-10", "category": "소프트웨어" }
+  ]
+}
