@@ -15,4 +15,13 @@ describe("static Vercel entry", () => {
     expect(html).toContain("JSON 내보내기");
     expect(html).toContain("빠른 추가");
   });
+
+  it("publishes only the standalone page as Vercel static output", async () => {
+    const config = JSON.parse(
+      await readFile(resolve(process.cwd(), "vercel.json"), "utf8"),
+    );
+
+    expect(config.buildCommand).toContain("cp index.html dist/index.html");
+    expect(config.outputDirectory).toBe("dist");
+  });
 });
