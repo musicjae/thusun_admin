@@ -31,12 +31,14 @@ describe("static Vercel entry", () => {
 
   it("renders Suchan growth data and dependency-aware Gantt source hooks", async () => {
     const app = await readFile(resolve(process.cwd(), "static/app.js"), "utf8");
+    const gantt = await readFile(resolve(process.cwd(), "static/gantt.js"), "utf8");
     const css = await readFile(resolve(process.cwd(), "styles.css"), "utf8");
 
-    expect(app).toContain("taskDependencyState");
-    expect(app).toContain("dependsOnTaskIds");
+    expect(app).toContain("renderGantt");
+    expect(gantt).toContain("taskDependencyState");
+    expect(gantt).toContain("dependsOnTaskIds");
     expect(app).toContain("marketingBudgetCap");
-    expect(app).toContain("ganttLayout");
+    expect(gantt).toContain("ganttLayout");
     expect(css).toContain(".growth-progress");
     expect(css).toContain(".gantt-phase");
   });

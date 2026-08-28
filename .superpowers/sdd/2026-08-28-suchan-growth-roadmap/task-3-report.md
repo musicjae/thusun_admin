@@ -49,3 +49,10 @@ The original Gantt constructed exactly 42 daily columns and clamped each task en
 - RED: `pnpm vitest run tests/unit/static-data-store.test.ts` failed because `ganttLayout` did not exist.
 - GREEN: `pnpm vitest run tests/unit/static-data-store.test.ts tests/unit/static-entry.test.ts` passed (16 tests across 2 files). `pnpm test` passed (19 tests across 4 files); `node --check static/app.js`, `git diff --check`, and `pnpm build:static` passed.
 - Implementation commit: `22b3a20 fix: align Gantt headers and bars`.
+
+## Round 3 — production-renderer regression coverage
+
+- Extracted the production Gantt HTML into `static/gantt.js` and changed `static/app.js` to call its exported `renderGantt(data.tasks, data.projects)`. The UI and the test therefore execute the same renderer.
+- Added `tests/unit/gantt.test.ts`. It reads the seeded initial data, calls `renderGantt`, asserts exactly 53 `<span>` header cells in `.gantt-days`, and matches the final `200명 운영 강사·공간·행정 최종 점검` bar together with `--gantt-start:50;--gantt-span:4` in that rendered HTML.
+- RED: `pnpm vitest run tests/unit/gantt.test.ts` failed because `static/gantt.js` did not exist.
+- GREEN: `pnpm vitest run tests/unit/gantt.test.ts tests/unit/static-data-store.test.ts tests/unit/static-entry.test.ts` passed (17 tests across 3 files). `pnpm test` passed (20 tests across 5 files); `node --check static/app.js`, `node --check static/gantt.js`, `git diff --check`, and `pnpm build:static` passed.
